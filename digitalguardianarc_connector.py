@@ -486,7 +486,7 @@ class DigitalGuardianArcConnector(BaseConnector):
                 temp_dict["tenant"] = self._client_id
 
                 operation = alert["dg_utype"][:4]
-                if operation in operation_mapping.keys():
+                if operation in operation_mapping:
                     accepted_types = operation_mapping[operation]
                 else:
                     accepted_types = operation_mapping["Othe"]
@@ -532,9 +532,7 @@ class DigitalGuardianArcConnector(BaseConnector):
 
     # mapping classification name to dlp_high, dlp_restrict,dlp_medium,dlp_low
     def convert_to_phantom_sensitivity(self, dg_classification):
-        if dg_classification[-3:] == "igh":
-            phantom_sensitivity = "red"
-        elif dg_classification[-3:] == "ted":
+        if dg_classification[-3:] == "igh" or dg_classification[-3:] == "ted":
             phantom_sensitivity = "red"
         elif dg_classification[-3:] == "med":
             phantom_sensitivity = "amber"
