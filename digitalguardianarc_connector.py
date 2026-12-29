@@ -53,7 +53,10 @@ class DigitalGuardianArcConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -88,7 +91,12 @@ class DigitalGuardianArcConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
 
@@ -98,7 +106,8 @@ class DigitalGuardianArcConnector(BaseConnector):
         # You should process the error returned in the json
 
         message = "Error from server. Status Code: {} Data from server: {}".format(
-            r.status_code, self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+            r.status_code,
+            self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}")),
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -122,8 +131,13 @@ class DigitalGuardianArcConnector(BaseConnector):
             if not response.text:
                 self.save_progress("Action: 'process_empty_response'")
                 return self._process_empty_response(response, action_result)
-            message = ("Can't process response from server. Status Code: {} Data from server: {}").format(
-                response.status_code, self._handle_py_ver_compat_for_input_str(response.text.replace("{", "{{").replace("}", "}}"))
+            message = (
+                "Can't process response from server. Status Code: {} Data from server: {}"
+            ).format(
+                response.status_code,
+                self._handle_py_ver_compat_for_input_str(
+                    response.text.replace("{", "{{").replace("}", "}}")
+                ),
             )
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
         except Exception as e:
@@ -140,7 +154,9 @@ class DigitalGuardianArcConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
 
@@ -150,7 +166,10 @@ class DigitalGuardianArcConnector(BaseConnector):
             r = request_func(url, verify=self._verify, **kwargs)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -165,7 +184,9 @@ class DigitalGuardianArcConnector(BaseConnector):
             if input_str and self._python_version == 2:
                 input_str = UnicodeDammit(input_str).unicode_markup.encode("utf-8")
         except:
-            self.debug_print("Error occurred while handling python 2to3 compatibility for the input string")
+            self.debug_print(
+                "Error occurred while handling python 2to3 compatibility for the input string"
+            )
 
         return input_str
 
@@ -244,18 +265,26 @@ class DigitalGuardianArcConnector(BaseConnector):
                 comm = entry["dg_alarm_name"].find(",")
                 if comm == -1:
                     comm = 100
-                name = ("{alarm_name}-{id}").format(alarm_name=entry["dg_alarm_name"][0:comm], id=entry["dg_guid"])
+                name = ("{alarm_name}-{id}").format(
+                    alarm_name=entry["dg_alarm_name"][0:comm], id=entry["dg_guid"]
+                )
                 if name != oldname:
                     container_id = self.create_container(name, entry)
                     oldname = name
                     if container_id:
-                        (artifacts_creation_status, artifacts_creation_msg) = self.create_artifacts(alert=entry, container_id=container_id)
+                        (artifacts_creation_status, artifacts_creation_msg) = self.create_artifacts(
+                            alert=entry, container_id=container_id
+                        )
                         if phantom.is_fail(artifacts_creation_status):
-                            self.debug_print(f"Error while creating artifacts for container with ID {container_id}. {artifacts_creation_msg}")
+                            self.debug_print(
+                                f"Error while creating artifacts for container with ID {container_id}. {artifacts_creation_msg}"
+                            )
                             self._state["first_run"] = False
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                self.debug_print(f"Error occurred while processing export list response from server. {err}")
+                self.debug_print(
+                    f"Error occurred while processing export list response from server. {err}"
+                )
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def get_export(self, action_result):
@@ -263,12 +292,19 @@ class DigitalGuardianArcConnector(BaseConnector):
         ret_val, message = self.requestApiToken()
         if phantom.is_fail(ret_val):
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
-        full_url = "{}/export_profiles/{}/export_and_ack".format(self._arc_url.strip("/"), self._export_profile)
+        full_url = "{}/export_profiles/{}/export_and_ack".format(
+            self._arc_url.strip("/"), self._export_profile
+        )
         try:
-            request_response = requests.post(url=full_url, headers=self._client_headers, verify=self._verify)
+            request_response = requests.post(
+                url=full_url, headers=self._client_headers, verify=self._verify
+            )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"),
+                None,
+            )
 
         request_status = request_response.status_code
         if 200 <= request_status <= 299:
@@ -294,9 +330,16 @@ class DigitalGuardianArcConnector(BaseConnector):
                 return RetVal(phantom.APP_SUCCESS, exportdata)
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. {err}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Unable to parse JSON response. {err}"
+                    ),
+                    None,
+                )
         else:
-            data = self._handle_py_ver_compat_for_input_str(request_response.text.replace("{", "{{").replace("}", "}}"))
+            data = self._handle_py_ver_compat_for_input_str(
+                request_response.text.replace("{", "{{").replace("}", "}}")
+            )
             message = f"Error from server. Status Code: {request_status} Data from server: {data}"
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -304,16 +347,26 @@ class DigitalGuardianArcConnector(BaseConnector):
         container_dict = dict()
         if not items["dg_alert.dg_detection_source"] == "alert" and items["dg_tags"]:
             container_dict["name"] = name
-            container_dict["start_time"] = ("{time}Z").format(time=datetime.utcfromtimestamp(items["dg_processed_time"] / 1000).isoformat())
+            container_dict["start_time"] = ("{time}Z").format(
+                time=datetime.utcfromtimestamp(items["dg_processed_time"] / 1000).isoformat()
+            )
             container_dict["source_data_identifier"] = container_dict["name"]
             container_dict["severity"] = self.convert_to_phantom_severity(items["dg_alarm_sev"])
-            container_dict["sensitivity"] = self.convert_to_phantom_sensitivity(items["dg_class.dg_name"])
+            container_dict["sensitivity"] = self.convert_to_phantom_sensitivity(
+                items["dg_class.dg_name"]
+            )
             custom_fields = {"threat type": (items["dg_tags"]), "activity": (items["dg_utype"])}
-            container_dict["tags"] = [(f"{x}={custom_fields[x]}") for x in custom_fields if custom_fields[x] is not None]
-            container_creation_status, container_creation_msg, container_id = self.save_container(container=container_dict)
+            container_dict["tags"] = [
+                (f"{x}={custom_fields[x]}") for x in custom_fields if custom_fields[x] is not None
+            ]
+            container_creation_status, container_creation_msg, container_id = self.save_container(
+                container=container_dict
+            )
             if phantom.is_fail(container_creation_status):
                 self.save_progress(
-                    ("Error while creating container for alert {alert_name}. {error_message}").format(
+                    (
+                        "Error while creating container for alert {alert_name}. {error_message}"
+                    ).format(
                         alert_name=items["dg_alarm_name"], error_message=container_creation_msg
                     )
                 )
@@ -497,7 +550,9 @@ class DigitalGuardianArcConnector(BaseConnector):
         else:
             try:
                 input_dict_str = json.dumps(input_dict, sort_keys=True)
-                self.debug_print(f"Input dictionary is {self._handle_py_ver_compat_for_input_str(input_dict_str)}")
+                self.debug_print(
+                    f"Input dictionary is {self._handle_py_ver_compat_for_input_str(input_dict_str)}"
+                )
                 return
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
@@ -514,49 +569,83 @@ class DigitalGuardianArcConnector(BaseConnector):
             r = requests.get(url=full_url, headers=self._client_headers, verify=self._verify)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"),
+                None,
+            )
         try:
             jsonText = json.loads(r.text)
             list_id = ""
             if 200 <= r.status_code <= 299:
                 jsonText = json.loads(r.text)
                 for jText in jsonText:
-                    if self._handle_py_ver_compat_for_input_str(jText["display_name"]).lower() == watchListName.lower():
+                    if (
+                        self._handle_py_ver_compat_for_input_str(jText["display_name"]).lower()
+                        == watchListName.lower()
+                    ):
                         list_id = jText["name"]
                         return RetVal(phantom.APP_SUCCESS, list_id)
                 return RetVal(phantom.APP_SUCCESS, list_id)
             else:
-                data = self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
-                message = f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                data = self._handle_py_ver_compat_for_input_str(
+                    r.text.replace("{", "{{").replace("}", "}}")
+                )
+                message = (
+                    f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                )
                 return RetVal(action_result.set_status(phantom.APP_ERROR, message), list_id)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to process response from the server. {err}"), list_id)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to process response from the server. {err}"
+                ),
+                list_id,
+            )
 
     def _check_watchlist_id(self, watch_list_id, watchlist_entry, action_result):
         full_url = "{}/watchlists/".format(self._arc_url.strip("/"))
         try:
-            r = requests.get(url=f"{full_url}{watch_list_id}/values?limit=100000", headers=self._client_headers, verify=self._verify)
+            r = requests.get(
+                url=f"{full_url}{watch_list_id}/values?limit=100000",
+                headers=self._client_headers,
+                verify=self._verify,
+            )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"),
+                None,
+            )
         try:
             if 200 <= r.status_code <= 299:
                 jsonText = json.loads(r.text)
                 entryExists = False
                 for jText in jsonText:
-                    if self._handle_py_ver_compat_for_input_str(jText["value_name"]).lower() == watchlist_entry.lower():
+                    if (
+                        self._handle_py_ver_compat_for_input_str(jText["value_name"]).lower()
+                        == watchlist_entry.lower()
+                    ):
                         entryExists = True
                         return RetVal(phantom.APP_SUCCESS, jText["value_id"])
                 if not entryExists:
                     return RetVal(phantom.APP_SUCCESS, "")
             else:
-                data = self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
-                message = f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                data = self._handle_py_ver_compat_for_input_str(
+                    r.text.replace("{", "{{").replace("}", "}}")
+                )
+                message = (
+                    f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                )
                 return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to process response from the server. {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to process response from the server. {err}"
+                ),
+                None,
+            )
 
     def get_list_id(self, list_name, list_type, action_result):
         ret_val, message = self.requestApiToken()
@@ -567,23 +656,38 @@ class DigitalGuardianArcConnector(BaseConnector):
             r = requests.get(url=full_url, headers=self._client_headers, verify=self._verify)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}"),
+                None,
+            )
         try:
             jsonText = json.loads(r.text)
             list_id = ""
             if 200 <= r.status_code <= 299:
                 for jText in jsonText:
-                    if self._handle_py_ver_compat_for_input_str(jText["name"]).lower() == list_name.lower():
+                    if (
+                        self._handle_py_ver_compat_for_input_str(jText["name"]).lower()
+                        == list_name.lower()
+                    ):
                         list_id = jText["id"]
                         return RetVal(phantom.APP_SUCCESS, list_id)
                 return RetVal(phantom.APP_SUCCESS, None)
             else:
-                data = self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
-                message = f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                data = self._handle_py_ver_compat_for_input_str(
+                    r.text.replace("{", "{{").replace("}", "}}")
+                )
+                message = (
+                    f"Error from server. Status Code: {r.status_code} Data from server: {data}"
+                )
                 return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to process response from the server. {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to process response from the server. {err}"
+                ),
+                None,
+            )
 
     def _add_watchlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -601,17 +705,26 @@ class DigitalGuardianArcConnector(BaseConnector):
             full_url = "{}/watchlists/".format(self._arc_url.strip("/"))
             try:
                 r = requests.post(
-                    url=f"{full_url}{watch_list_id}/values/", data=watch_list_entry_json, headers=self._client_headers, verify=self._verify
+                    url=f"{full_url}{watch_list_id}/values/",
+                    data=watch_list_entry_json,
+                    headers=self._client_headers,
+                    verify=self._verify,
                 )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server. {err}"
+                )
             if 200 <= r.status_code <= 299:
-                return action_result.set_status(phantom.APP_SUCCESS, f"Successfully added {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, f"Successfully added {msg_string}"
+                )
             else:
                 return action_result.set_status(phantom.APP_ERROR, f"Failed to add {msg_string}")
 
-        return action_result.set_status(phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}"
+        )
 
     def _remove_watchlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -624,26 +737,40 @@ class DigitalGuardianArcConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if watch_list_id:
-            ret_val, watch_list_value_id = self._check_watchlist_id(watch_list_id, watchlist_entry, action_result)
+            ret_val, watch_list_value_id = self._check_watchlist_id(
+                watch_list_id, watchlist_entry, action_result
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if watch_list_value_id:
                 full_url = "{}/watchlists/".format(self._arc_url.strip("/"))
                 try:
                     r = requests.delete(
-                        url=f"{full_url}{watch_list_id}/values/{watch_list_value_id}", headers=self._client_headers, verify=self._verify
+                        url=f"{full_url}{watch_list_id}/values/{watch_list_value_id}",
+                        headers=self._client_headers,
+                        verify=self._verify,
                     )
                 except Exception as e:
                     err = self._get_error_message_from_exception(e)
-                    return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error connecting to server. {err}"
+                    )
                 if 200 <= r.status_code <= 299:
-                    return action_result.set_status(phantom.APP_SUCCESS, f"Successfully removed {msg_string}")
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, f"Successfully removed {msg_string}"
+                    )
                 else:
-                    return action_result.set_status(phantom.APP_ERROR, f"Failed to remove {msg_string}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Failed to remove {msg_string}"
+                    )
             else:
-                return action_result.set_status(phantom.APP_ERROR, f"Could not find entry {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Could not find entry {msg_string}"
+                )
         else:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}"
+            )
 
     def _check_watchlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -656,15 +783,23 @@ class DigitalGuardianArcConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if watch_list_id:
-            ret_val, watch_list_value_id = self._check_watchlist_id(watch_list_id, watchlist_entry, action_result)
+            ret_val, watch_list_value_id = self._check_watchlist_id(
+                watch_list_id, watchlist_entry, action_result
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             if watch_list_value_id:
-                return action_result.set_status(phantom.APP_SUCCESS, f"Successfully found {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, f"Successfully found {msg_string}"
+                )
             else:
-                return action_result.set_status(phantom.APP_SUCCESS, f"Failed to find entry {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, f"Failed to find entry {msg_string}"
+                )
         else:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not find watch_list = {watchlist_name}"
+            )
 
     def _add_componentlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -682,17 +817,26 @@ class DigitalGuardianArcConnector(BaseConnector):
             full_url = "{}/remediation/lists/".format(self._arc_url.strip("/"))
             try:
                 r = requests.put(
-                    url=f"{full_url}{list_id}/append", headers=self._client_headers, data=component_list_entry_json, verify=self._verify
+                    url=f"{full_url}{list_id}/append",
+                    headers=self._client_headers,
+                    data=component_list_entry_json,
+                    verify=self._verify,
                 )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server. {err}"
+                )
             if 200 <= r.status_code <= 299:
-                return action_result.set_status(phantom.APP_SUCCESS, f"Successfully added {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, f"Successfully added {msg_string}"
+                )
             else:
                 return action_result.set_status(phantom.APP_ERROR, f"Failed to add {msg_string}")
 
-        return action_result.set_status(phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}"
+        )
 
     def _remove_componentlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -710,17 +854,26 @@ class DigitalGuardianArcConnector(BaseConnector):
             full_url = "{}/remediation/lists/".format(self._arc_url.strip("/"))
             try:
                 r = requests.post(
-                    url=f"{full_url}{list_id}/delete", headers=self._client_headers, data=component_list_entry_json, verify=self._verify
+                    url=f"{full_url}{list_id}/delete",
+                    headers=self._client_headers,
+                    data=component_list_entry_json,
+                    verify=self._verify,
                 )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server. {err}"
+                )
             if 200 <= r.status_code <= 299:
-                return action_result.set_status(phantom.APP_SUCCESS, f"Successfully removed {msg_string}")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, f"Successfully removed {msg_string}"
+                )
             else:
                 return action_result.set_status(phantom.APP_ERROR, f"Failed to remove {msg_string}")
 
-        return action_result.set_status(phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}"
+        )
 
     def _check_componentlist_entry(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -735,25 +888,42 @@ class DigitalGuardianArcConnector(BaseConnector):
         if list_id:
             full_url = "{}/lists/".format(self._arc_url.strip("/"))
             try:
-                r = requests.get(url=f"{full_url}{list_id}/values?limit=100000", headers=self._client_headers, verify=self._verify)
+                r = requests.get(
+                    url=f"{full_url}{list_id}/values?limit=100000",
+                    headers=self._client_headers,
+                    verify=self._verify,
+                )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error connecting to server. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server. {err}"
+                )
             try:
                 jsonText = json.loads(r.text)
                 entryExists = False
                 if 200 <= r.status_code <= 299:
                     for jText in jsonText:
                         entryExists = True
-                        if self._handle_py_ver_compat_for_input_str(jText["content_value"]).lower() == componentlist_entry.lower():
-                            return action_result.set_status(phantom.APP_SUCCESS, f"Successfully found {msg_string}")
+                        if (
+                            self._handle_py_ver_compat_for_input_str(jText["content_value"]).lower()
+                            == componentlist_entry.lower()
+                        ):
+                            return action_result.set_status(
+                                phantom.APP_SUCCESS, f"Successfully found {msg_string}"
+                            )
                 if not entryExists:
-                    return action_result.set_status(phantom.APP_SUCCESS, f"Failed to find entry {msg_string}")
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, f"Failed to find entry {msg_string}"
+                    )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response from the server. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response from the server. {err}"
+                )
         else:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not find component_list = {componentlist_name}"
+            )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -789,7 +959,10 @@ class DigitalGuardianArcConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while fetching the Phantom server's Python major version")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while fetching the Phantom server's Python major version",
+            )
 
         config = self.get_config()
         self._auth_url = self._handle_py_ver_compat_for_input_str(config["auth_url"])
@@ -820,7 +993,10 @@ class DigitalGuardianArcConnector(BaseConnector):
         }
         try:
             api_key_response = requests.post(
-                url="{}/as/introspect.oauth2".format(self._auth_url.strip("/")), headers=DG_HEADER_URL, data=payload, verify=self._verify
+                url="{}/as/introspect.oauth2".format(self._auth_url.strip("/")),
+                headers=DG_HEADER_URL,
+                data=payload,
+                verify=self._verify,
             )
             response_json = api_key_response.json()
         except Exception as e:
@@ -841,9 +1017,13 @@ class DigitalGuardianArcConnector(BaseConnector):
             }
             try:
                 url = "{}/as/token.oauth2".format(self._auth_url.strip("/"))
-                api_key_response = requests.post(url=url, headers=DG_HEADER_URL, data=payload, verify=self._verify)
+                api_key_response = requests.post(
+                    url=url, headers=DG_HEADER_URL, data=payload, verify=self._verify
+                )
             except requests.exceptions.InvalidSchema:
-                error_message = f"Error connecting to server. No connection adapters were found for {url}"
+                error_message = (
+                    f"Error connecting to server. No connection adapters were found for {url}"
+                )
                 return (phantom.APP_ERROR, error_message)
             except requests.exceptions.InvalidURL:
                 error_message = f"Error connecting to server. Invalid URL {url}"
@@ -861,7 +1041,10 @@ class DigitalGuardianArcConnector(BaseConnector):
                     self.save_progress("Got API Token")
                     return (phantom.APP_SUCCESS, None)
                 else:
-                    return (phantom.APP_ERROR, self._handle_py_ver_compat_for_input_str(api_key_response.text))
+                    return (
+                        phantom.APP_ERROR,
+                        self._handle_py_ver_compat_for_input_str(api_key_response.text),
+                    )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
                 return (phantom.APP_ERROR, f"Unable to process response from the server. {err}")
