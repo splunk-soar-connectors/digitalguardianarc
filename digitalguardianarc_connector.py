@@ -26,7 +26,7 @@ from bs4 import BeautifulSoup, UnicodeDammit
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from digitalguardianarc_consts import *
+import digitalguardianarc_consts as consts
 
 
 class RetVal(tuple):
@@ -202,30 +202,30 @@ class DigitalGuardianArcConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = ERR_CODE_MSG
-                error_msg = ERR_MSG_UNAVAILABLE
+                error_code = consts.ERR_CODE_MSG
+                error_msg = consts.ERR_MSG_UNAVAILABLE
         except:
-            error_code = ERR_CODE_MSG
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_code = consts.ERR_CODE_MSG
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             error_msg = self._handle_py_ver_compat_for_input_str(error_msg)
         except TypeError:
-            error_msg = TYPE_ERR_MSG
+            error_msg = consts.TYPE_ERR_MSG
         except:
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
-            if error_code in ERR_CODE_MSG:
+            if error_code in consts.ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
-            self.debug_print(PARSE_ERR_MSG)
-            error_text = PARSE_ERR_MSG
+            self.debug_print(consts.PARSE_ERR_MSG)
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -969,7 +969,7 @@ class DigitalGuardianArcConnector(BaseConnector):
         self._client_secret = config["client_secret"]
         self._export_profile = self._handle_py_ver_compat_for_input_str(config["export_profile"])
         self._verify = config.get("verify_server_cert", True)
-        self._client_headers = DG_CLIENT_HEADER
+        self._client_headers = consts.DG_CLIENT_HEADER
 
         return phantom.APP_SUCCESS
 
@@ -992,7 +992,7 @@ class DigitalGuardianArcConnector(BaseConnector):
         try:
             api_key_response = requests.post(
                 url="{}/as/introspect.oauth2".format(self._auth_url.strip("/")),
-                headers=DG_HEADER_URL,
+                headers=consts.DG_HEADER_URL,
                 data=payload,
                 verify=self._verify,
             )
@@ -1016,7 +1016,7 @@ class DigitalGuardianArcConnector(BaseConnector):
             try:
                 url = "{}/as/token.oauth2".format(self._auth_url.strip("/"))
                 api_key_response = requests.post(
-                    url=url, headers=DG_HEADER_URL, data=payload, verify=self._verify
+                    url=url, headers=consts.DG_HEADER_URL, data=payload, verify=self._verify
                 )
             except requests.exceptions.InvalidSchema:
                 error_message = (
