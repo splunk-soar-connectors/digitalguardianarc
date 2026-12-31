@@ -4,7 +4,7 @@ Publisher: Digital Guardian <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Digital Guardian <br>
 Product Name: Digital Guardian <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This App integrates with Digital Guardian ARC to provide various ingestion and investigative actions
 

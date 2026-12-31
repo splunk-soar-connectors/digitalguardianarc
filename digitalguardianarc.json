@@ -12,7 +12,7 @@
             "name": "Chris King"
         }
     ],
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Digital Guardian",
     "license": "Copyright (c) Digital Guardian, 2020-2026",
@@ -20,7 +20,7 @@
     "utctime_updated": "2026-07-31T14:54:54.912253Z",
     "package_name": "phantom_digitalguardianarc",
     "main_module": "digitalguardianarc_connector.py",
-    "min_phantom_version": "4.9.39220",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.3",
     "configuration": {
         "auth_url": {
