@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: digitalguardianarc_connector.py
+# This source file is digitalguardianarc_connector.py.
 #
 # Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt)
 #
@@ -383,7 +383,6 @@ class DigitalGuardianArcConnector(BaseConnector):
 
         artifacts_list = []
         cat = "alarm"
-        # self.save_progress(('action=create_artifacts tenant={} artifact={}').format(self._client_id, json.dumps(alert)))
         operation_mapping = {
             "File": ["Alarm", "Process", "Computer", "User", "File"],
             "CD/D": ["Alarm", "Process", "Computer", "User", "File"],
@@ -465,7 +464,6 @@ class DigitalGuardianArcConnector(BaseConnector):
             temp_dict = {}
             cef = {}
             cef_types = {}
-            # self.save_progress(('artifact_name={}').format(artifact_name))
             for artifact_key, artifact_tuple in artifact_keys.items():
                 if alert.get(artifact_tuple[0]):
                     cef[artifact_key] = alert[artifact_tuple[0]]
@@ -496,7 +494,6 @@ class DigitalGuardianArcConnector(BaseConnector):
             cef = {}
             cef_types = {}
             artifact_name = "{} Artifact".format("Alarm Detail")
-            # artifact_name = '{} Artifact'.format(alert.get('dg_alarm_name'))
             for artifact_key, artifact_tuple in specific_alert_mapping.get(cat).items():
                 if alert.get(artifact_tuple[0]):
                     cef[artifact_key] = alert[artifact_tuple[0]]
@@ -692,7 +689,6 @@ class DigitalGuardianArcConnector(BaseConnector):
         watchlist_name = self._handle_py_ver_compat_for_input_str(param["watchlist_name"])
         watchlist_entry = self._handle_py_ver_compat_for_input_str(param["watchlist_entry"])
         msg_string = f"{watchlist_entry} to watchlist={watchlist_name}"
-        # self.save_progress(('Watchlistname={} Watchlistentry={}').format(watchlist_name, watchlist_entry))
         ret_val, watch_list_id = self.get_watchlist_id(watchlist_name, action_result)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -974,7 +970,6 @@ class DigitalGuardianArcConnector(BaseConnector):
     def finalize(self):
         # Save the state, this data is saved across actions and app upgrades
 
-        # self.save_state(self._state)
         return phantom.APP_SUCCESS
 
     def validateApiToken(self):
