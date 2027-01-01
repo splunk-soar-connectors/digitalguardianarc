@@ -183,7 +183,7 @@ class DigitalGuardianArcConnector(BaseConnector):
         try:
             if input_str and self._python_version == 2:
                 input_str = UnicodeDammit(input_str).unicode_markup.encode("utf-8")
-        except:
+        except BaseException:
             self.debug_print(
                 "Error occurred while handling python 2to3 compatibility for the input string"
             )
@@ -207,7 +207,7 @@ class DigitalGuardianArcConnector(BaseConnector):
             else:
                 error_code = consts.ERR_CODE_MSG
                 error_msg = consts.ERR_MSG_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.ERR_CODE_MSG
             error_msg = consts.ERR_MSG_UNAVAILABLE
 
@@ -215,7 +215,7 @@ class DigitalGuardianArcConnector(BaseConnector):
             error_msg = self._handle_py_ver_compat_for_input_str(error_msg)
         except TypeError:
             error_msg = consts.TYPE_ERR_MSG
-        except:
+        except BaseException:
             error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
@@ -223,7 +223,7 @@ class DigitalGuardianArcConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print(consts.PARSE_ERR_MSG)
             error_text = consts.PARSE_ERR_MSG
 
@@ -954,7 +954,7 @@ class DigitalGuardianArcConnector(BaseConnector):
         # Fetching the Python major version
         try:
             self._python_version = int(sys.version_info[0])
-        except:
+        except BaseException:
             return self.set_status(
                 phantom.APP_ERROR,
                 "Error occurred while fetching the Phantom server's Python major version",
