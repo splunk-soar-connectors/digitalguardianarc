@@ -319,13 +319,11 @@ class DigitalGuardianArcConnector(BaseConnector):
                 exportdata = []
                 for data in jsonText["data"]:
                     entryLine = {}
-                    headerPosition = 0
-                    for dataValue in data:
+                    for headerPosition, dataValue in enumerate(data):
                         if not dataValue:
                             entryLine[headerField[headerPosition]] = "null"
                         else:
                             entryLine[headerField[headerPosition]] = dataValue
-                        headerPosition += 1
                     exportdata.append(entryLine)
                 return RetVal(phantom.APP_SUCCESS, exportdata)
             except Exception as e:
